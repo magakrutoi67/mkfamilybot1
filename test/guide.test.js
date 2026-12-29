@@ -1,4 +1,6 @@
 const { test } = require('node:test')
+const path = require('node:path')
+const { readWorkbook } = require('../lib/workbook')
 const assert = require('node:assert/strict')
 const { items, venue, dish, source, decode, norm, rules } = require('../lib/catalog')
 const { calculate, priceOf, money } = require('../lib/money')
@@ -39,29 +41,27 @@ test('01 • Восемь ресторанов, цены и идентифика
   assert.ok(items.every((x) => x.price > 0 && Number.isInteger(x.price) && venue(x.r)))
   assert.equal(plov.price, 3390)
 })
-test('02 • Неизвестные цены остаются вне выдачи', () => {
-  assert.ok(!items.some((x) => !x.price))
-  assert.throws(() => decode({ menu: [{ restaurant: 'неизвестно', name: 'нет', price: 1 }] }))
-  assert.throws(() =>
-    decode({ menu: [{ restaurant: 'AFSONA', category: 'test', name: 'test', price: '123гр' }] }),
-  )
+const readCase = () => readWorkbook(path.join(__dirname, '../data/MK_Family_menu_database.xlsx'))
+test('02 • Пустая цена, неверные единицы и неизвестный ресторан останавливают загрузку', () => {
+  const sheet = readCase()
+  const first = sheet.menu[0]
+  assert.ok(first.old_price_kzt)
+  for (const value of [null, '123гр', -1, 0, 3.5]) {
+    first.price_kzt = value
+    assert.throws(() => decode(sheet), /MK001 · price_kzt/)
+  }
+  first.restaurant = 'неизвестно'
+  assert.throws(() => decode(sheet), /название ресторана/)
 })
-test('03 • Загрузчик понимает русские заголовки, номер ресторана и пустые поля', () => {
-  const rows = decode({
-    restaurants: [{ id: 12, name: 'AFSONA' }],
-    menu: [
-      {
-        restaurant_id: 12,
-        'Название блюда': plov.name,
-        'Цена, ₸': '3 390',
-        Категория: plov.category,
-        Острое: '',
-      },
-    ],
-  })
-  assert.equal(rows[0].price, 3390)
-  assert.equal(rows[0].spicy, null)
-  assert.equal(rows[0].r, 'afsona')
+test('03 • Excel даёт код, текущую цену и пустые поля состава и остроты', () => {
+  const catalog = decode(readCase())
+  const row = catalog.dish('MK302')
+  assert.equal(row.name, 'Плов чайханский')
+  assert.equal(row.price, 3390)
+  assert.equal(row.spicy, null)
+  assert.equal(row.composition, null)
+  assert.equal(row.r, 'afsona')
+  assert.equal(catalog.dish('MK001').price, 3590)
 })
 test('04 • Бюджетный подбор на троих, уточнение вкуса', () => {
   const { s, send } = chat('Нас трое, хотим что-нибудь вкусное до 12000')

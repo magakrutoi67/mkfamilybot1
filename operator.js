@@ -2,6 +2,7 @@ const readline = require('node:readline')
 const { createBot } = require('./index')
 const { status } = require('./lib/bot')
 const { money } = require('./lib/money')
+const { displayDish } = require('./lib/catalog')
 
 function summary(order) {
   return [
@@ -18,8 +19,10 @@ function details(order) {
   const lines = [summary(order)]
   for (const group of order.groups) {
     lines.push(group.name + ' · ' + group.address + ' · ' + money(group.subtotal))
-    for (const item of group.lines)
-      lines.push('  ' + item.name + ' — ' + item.qty + ' × ' + money(item.price))
+    for (const item of group.lines) {
+      const id = /^MK\d{3,}$/.test(item.id) ? item.id + ' · ' : ''
+      lines.push('  ' + id + displayDish(item) + ' — ' + item.qty + ' × ' + money(item.price))
+    }
     if (group.fee) lines.push('  Курьер от ' + money(group.fee))
   }
   if (order.mode === 'delivery')
