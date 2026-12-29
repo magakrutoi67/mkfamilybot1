@@ -4,6 +4,7 @@ const http = require('node:http')
 const path = require('node:path')
 const { createBot } = require('./index')
 const { createHandler: createTwilioHandler } = require('./webhook')
+const { createHandler: createDialog360Handler, configureWebhook: configureDialog360Webhook } = require('./lib/dialog360')
 
 const files = new Map([
   ['/', ['index.html', 'text/html']],
@@ -26,6 +27,8 @@ function createWebServer({ bot, whatsappBot, env = process.env, publicDir = path
   if (!bot || typeof bot.reply !== 'function') throw new TypeError('Нужен чат-бот.')
   const twilioEnabled = Boolean(env.TWILIO_AUTH_TOKEN && env.TWILIO_WEBHOOK_URL)
   const twilioHandler = twilioEnabled ? createTwilioHandler({ bot: whatsappBot || bot, env }) : null
+  const dialog360Enabled = Boolean(env.D360_API_KEY && env.D360_WEBHOOK_URL)
+  const dialog360Handler = dialog360Enabled ? createDialog360Handler({ bot: whatsappBot || bot, env }) : null
 
   return http.createServer(async (req, res) => {
     const send = (status, body = '', type = 'text/plain') => {
@@ -42,6 +45,10 @@ function createWebServer({ bot, whatsappBot, env = process.env, publicDir = path
 
     const pathname = new URL(req.url || '/', 'http://localhost').pathname
     if (req.method === 'GET' && pathname === '/health') return send(200, '{"ok":true}', 'application/json')
+    if (pathname.startsWith('/webhook/360dialog/')) {
+      if (!dialog360Handler) return send(503, '360dialog не настроен.')
+      return dialog360Handler(req, res)
+    }
     if (pathname === '/webhook/twilio') {
       if (!twilioHandler) return send(503, 'WhatsApp Sandbox не настроен.')
       return twilioHandler(req, res)
@@ -99,10 +106,10 @@ function main() {
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Проверьте PORT.')
   if (!/^[a-z\d._:-]+$/i.test(host)) throw new Error('Проверьте HOST.')
 
-  const secret = env.WEB_SESSION_SECRET || env.TWILIO_AUTH_TOKEN
+  const secret = env.WEB_SESSION_SECRET || env.TWILIO_AUTH_TOKEN || env.D360_API_KEY
   const bot = createBot({ channel: 'chat', sessionSecret: secret })
-  const whatsappBot = env.TWILIO_AUTH_TOKEN && env.TWILIO_WEBHOOK_URL
-    ? createBot({ channel: 'whatsapp', sessionSecret: env.TWILIO_AUTH_TOKEN })
+  const whatsappBot = (env.TWILIO_AUTH_TOKEN && env.TWILIO_WEBHOOK_URL) || (env.D360_API_KEY && env.D360_WEBHOOK_URL)
+    ? createBot({ channel: 'whatsapp', sessionSecret: env.TWILIO_AUTH_TOKEN || env.D360_API_KEY })
     : null
   const server = createWebServer({ bot, whatsappBot, env })
   server.once('close', () => {
@@ -115,6 +122,11 @@ function main() {
     server.close()
   })
   server.listen(port, host, () => console.log('MK Family · веб-чат · порт ' + port))
+  if (env.D360_API_KEY && env.D360_WEBHOOK_URL) {
+    void configureDialog360Webhook({ env }).catch((error) => {
+      console.error('360dialog не смог принять адрес webhook. Проверьте настройки ключа и адреса.', error.message)
+    })
+  }
   process.once('SIGINT', () => server.close())
   process.once('SIGTERM', () => server.close())
 }
