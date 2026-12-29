@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+storage/
+*.db*
+*.sqlite*
+*.log
+playwright-report/
+test-results/
+.DS_Store
+runtime/

@@ -1,0 +1,16 @@
+{
+  "name": "mk-family-bot",
+  "version": "2.0.0",
+  "description": "Чат-бот MK Family для русских и казахских сообщений",
+  "main": "index.js",
+  "private": true,
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node web.js",
+    "local": "node cli.js",
+    "operator": "node operator.js",
+    "whatsapp": "node webhook.js",
+    "check": "node tools/check.js",
+    "test": "node --test test/*.test.js"
+  }
+}

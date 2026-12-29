@@ -1,0 +1,10 @@
+*
+!package.json
+!index.js
+!cli.js
+!operator.js
+!webhook.js
+!lib/
+!lib/**
+!data/
+!data/**
