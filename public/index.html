@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171521">
+  <meta name="description" content="Чат-помощник MK Family: подбор ресторанов и заказ по меню в Актобе.">
+  <title>MK Family — чат по меню</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="MK Family — начало чата">
+        <span class="brand-mark" aria-hidden="true">MK</span>
+        <span><strong>MK Family</strong><small>Рестораны Актобе</small></span>
+      </a>
+      <span class="service"><span class="dot"></span> Помощник по заказу</span>
+    </header>
+
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">Восемь ресторанов · одно меню</p>
+      <h1 id="title">Что сегодня<br><em>будет вкусного?</em></h1>
+      <p class="intro-copy">Расскажите, чего хочется. Я подберу блюда из меню MK Family, посчитаю сумму и помогу оформить тестовый заказ.</p>
+    </section>
+
+    <section class="chat-card" aria-label="Веб-чат MK Family">
+      <div class="chat-head">
+        <div class="bot-avatar" aria-hidden="true">M</div>
+        <div class="bot-name"><strong>MK Family</strong><span>Обычно отвечает сразу</span></div>
+        <button class="reset" id="reset" type="button" title="Начать новый диалог" aria-label="Начать новый диалог">↻</button>
+      </div>
+      <div class="messages" id="messages" aria-live="polite" aria-relevant="additions">
+        <article class="message bot-message">
+          <div class="bubble">Сәлем! Здравствуйте! Что ищем: кухню, конкретное блюдо или заказ в пределах бюджета?</div>
+          <time>сейчас</time>
+        </article>
+      </div>
+      <div class="suggestions" id="suggestions" aria-label="Примеры сообщений">
+        <button type="button">Что-нибудь до 5 000 ₸</button>
+        <button type="button">Нас двое, хочется азиатского до 7 000 ₸</button>
+        <button type="button">Хочу пиццу с ананасами из Sarqyt</button>
+      </div>
+      <form class="composer" id="form">
+        <label class="sr-only" for="input">Ваше сообщение</label>
+        <textarea id="input" name="message" rows="1" maxlength="500" placeholder="Напишите по-русски или қазақша…" autocomplete="off" required></textarea>
+        <button class="send" id="send" type="submit" aria-label="Отправить сообщение"><span aria-hidden="true">↑</span></button>
+      </form>
+      <p class="footnote">Тестовый чат: оплата имитируется, адрес используйте вымышленный.</p>
+    </section>
+
+    <footer class="footer">MK Family <span>·</span> меню и цены берутся из загруженной базы</footer>
+  </main>
+</body>
+</html>
