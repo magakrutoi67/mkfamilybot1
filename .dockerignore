@@ -4,6 +4,7 @@
 !cli.js
 !operator.js
 !webhook.js
+!web.js
 !lib/
 !lib/**
 !data/
