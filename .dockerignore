@@ -8,3 +8,5 @@
 !lib/**
 !data/
 !data/**
+!public/
+!public/**
