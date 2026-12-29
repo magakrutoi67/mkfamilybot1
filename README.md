@@ -113,3 +113,8 @@ node --test "test/*.test.js"
 ```
 
 В Windows-сборке вместо `node` можно вызвать `.\runtime\node.exe`. Тесты фиксируют время и используют отдельные базы. Проверки WhatsApp имитируют подписанные входящие запросы на локальном порту. Проект подготовлен с помощью Codex.
+## Источники
+
+- Логика бота и таблица меню: архив `MK-Family-360-Windows-v4.1.zip`, предоставленный для проекта. Таблица меню включена в репозиторий как `data/MK_Family_menu_database.xlsx`.
+- Интеграция с WhatsApp: [официальная документация 360dialog Sandbox](https://docs.360dialog.com/docs/get-started/sandbox) и [документация webhooks](https://docs.360dialog.com/docs/messaging/webhook).
+- Сторонний веб-шаблон не использовался. Веб-интерфейс находится в `public/index.html`, сервер и адаптер 360dialog — в файлах этого репозитория.
